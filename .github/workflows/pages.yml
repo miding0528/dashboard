@@ -1,0 +1,47 @@
+# ============================================================
+# 部署到 GitHub Pages
+# ------------------------------------------------------------
+# 為什麼用 Actions 而不是預設的部署方式？
+# GitHub Pages 的舊版（legacy）部署會先跑 Jekyll 建置，
+# 而這個專案是純靜態的 HTML / CSS / JS，不需要 Jekyll，
+# 之前也確實因此連續建置失敗。改用 Actions 直接上傳檔案，
+# 不做任何轉換，最單純也最可靠。
+# ============================================================
+name: 部署 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # 也可以在 GitHub 網頁上手動觸發
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時只跑一個部署；不中斷進行中的那個
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上傳網站檔案
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 部署
+        id: deployment
+        uses: actions/deploy-pages@v4
