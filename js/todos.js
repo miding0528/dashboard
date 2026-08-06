@@ -1,5 +1,6 @@
 /* ============================================================
    todos.js — 待辦清單
+   P1 起資料結構為物件：{id, text, done}
    ============================================================ */
 
 function renderTodos(){
@@ -22,7 +23,8 @@ function renderTodos(){
 function initTodos(){
   $("#todoAdd").onclick = () => {
     const v = $("#todoInput").value.trim(); if(!v) return;
-    DB.todos.push({text:v,done:false}); $("#todoInput").value = ""; save(); renderTodos();
+    DB.todos.push({ id: uid(), text: v, done: false });
+    $("#todoInput").value = ""; save(); renderTodos();
   };
   $("#todoInput").addEventListener("keydown", e => { if(e.key==="Enter") $("#todoAdd").click(); });
 }

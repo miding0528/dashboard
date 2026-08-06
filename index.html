@@ -44,6 +44,7 @@
         <div class="tags" id="goalList"></div>
         <div class="add-line">
           <input type="text" id="goalInput" placeholder="新增一個目標…" aria-label="新增目標">
+          <select id="goalCat" aria-label="類別"></select>
           <button id="goalAdd">加入</button>
         </div>
       </section>
@@ -179,7 +180,16 @@
 
 </main>
 
-<!-- 載入順序：store 要最前面（其他檔案都用到 DB / $ / esc） -->
+<!--
+  載入順序很重要：
+  1. config.local.js — 你自己的 Apps Script 網址與 TOKEN（未上版控；沒有這個檔會走單機模式）
+  2. api.js          — 與後端溝通
+  3. store.js        — 資料層（其他檔案都用到 DB / $ / esc）
+  4. 其餘模組
+  5. app.js          — 啟動
+-->
+<script src="js/config.local.js" onerror="console.info('[設定] 找不到 config.local.js，將以單機模式執行')"></script>
+<script src="js/api.js"></script>
 <script src="js/store.js"></script>
 <script src="js/router.js"></script>
 <script src="js/greet.js"></script>

@@ -156,6 +156,40 @@ table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
 .up-date{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;width:88px;flex:none}
 .empty{color:var(--ink-soft);font-size:13px;padding:6px 0}
 
+/* ---------- 同步狀態列（P1 新增） ----------
+   固定在右下角，只在有動作時出現，同步完成後自動淡出。 */
+#syncStatus{
+  position:fixed;right:16px;bottom:16px;z-index:50;
+  font-size:12px;padding:7px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink-soft);
+  box-shadow:0 2px 10px rgba(43,42,38,.08);
+  opacity:0;transform:translateY(6px);pointer-events:none;
+  transition:opacity .25s,transform .25s;
+}
+#syncStatus.on{opacity:1;transform:none}
+#syncStatus.syncing{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
+#syncStatus.ok{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
+#syncStatus.error{color:var(--danger);border-color:#EBD3CC;background:#F8ECE8}
+#syncStatus.local{color:var(--ink-soft)}
+
+/* ---------- 類別標籤（P1 新增，沿用 Notion 六大分類） ---------- */
+.add-line select{
+  font-family:var(--sans);font-size:13px;flex:none;
+  border:1px solid var(--line);border-radius:8px;
+  padding:7px 8px;background:var(--bg);color:var(--ink-soft);
+}
+.add-line select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tag .cat{
+  font-size:11px;font-weight:500;opacity:.75;
+  padding-right:6px;margin-right:2px;border-right:1px solid currentColor;
+}
+.tag.cat-skill {background:#EEEAF4;color:#6A5A86}
+.tag.cat-career{background:#F8ECE8;color:var(--danger)}
+.tag.cat-money {background:#FBF3DE;color:#9A6B14}
+.tag.cat-health{background:#FAF3D8;color:#8A7118}
+.tag.cat-proj  {background:var(--accent-soft);color:var(--accent)}
+.tag.cat-exp   {background:#EFEDE6;color:var(--ink-soft)}
+
 /* ---------- 分頁（新增） ----------
    做法：每個 .page 預設 display:none，只有帶 .on 的那頁顯示。
         側欄點擊由 js/router.js 用網址 hash（#finance…）控制。 */

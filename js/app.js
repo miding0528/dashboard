@@ -2,30 +2,41 @@
    app.js — 啟動點
    說明：所有模組都拆成「render*（畫）」和「init*（綁事件）」兩種函式，
         這裡統一叫一次。日後新增模組，就在這裡加一行。
+
+   P1 起 load() 需要等後端回應，所以整個啟動流程改成 async。
    ============================================================ */
 
-load();
+function renderAll(){
+  renderQuote();
+  fillGoalCats();
+  renderGoals();
+  renderTodos();
+  renderProjects();
+  renderNotes();
+  renderAsset();
+  renderCal();
+  renderUpcoming();
+}
 
-/* 綁事件（只需一次） */
-initGreet();
-initGoals();
-initTodos();
-initProjects();
-initNotes();
-initFinance();
-initCalendar();
+async function boot(){
+  Status.init();
 
-/* 畫面 */
-renderGreet();
-renderQuote();
-renderGoals();
-renderTodos();
-renderProjects();
-renderNotes();
-renderAsset();
-initCal();
-renderCal();
-renderUpcoming();
+  // 綁事件（只需一次，與資料無關，可先做）
+  initGreet();
+  initGoals();
+  initTodos();
+  initProjects();
+  initNotes();
+  initFinance();
+  initCalendar();
 
-/* 分頁路由（放最後，確保各頁內容都已就緒） */
-initRouter();
+  renderGreet();
+  initCal();
+
+  await load();      // 先讀快取畫面、再同步雲端
+  renderAll();
+
+  initRouter();      // 路由放最後，確保各頁內容都已就緒
+}
+
+boot();

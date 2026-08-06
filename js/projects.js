@@ -1,5 +1,7 @@
 /* ============================================================
    projects.js — 專案進度（拉桿）
+   P1 起與長期目標共用同一張「里程碑」表，靠 category='專案' 區分，
+   資料結構：{id, name, category:'專案', priority, date, pct, done, note}
    ============================================================ */
 
 function renderProjects(){
@@ -12,7 +14,10 @@ function renderProjects(){
     </li>`).join("") || '<li class="empty">還沒有進行中的專案。</li>';
 
   $("#projList").querySelectorAll("input[type=range]").forEach(r => r.oninput = () => {
-    DB.projects[+r.dataset.i].pct = +r.value; save();
+    const p = DB.projects[+r.dataset.i];
+    p.pct = +r.value;
+    p.done = p.pct >= 100;              // 進度滿了就視為完成
+    save();
     r.nextElementSibling.textContent = r.value + "%";
   });
   $("#projList").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
@@ -23,7 +28,11 @@ function renderProjects(){
 function initProjects(){
   $("#projAdd").onclick = () => {
     const v = $("#projInput").value.trim(); if(!v) return;
-    DB.projects.push({name:v,pct:0}); $("#projInput").value = ""; save(); renderProjects();
+    DB.projects.push({
+      id: uid(), name: v, category: '專案',
+      priority: '⚠️ Medium (應做)', date: '', pct: 0, done: false, note: '',
+    });
+    $("#projInput").value = ""; save(); renderProjects();
   };
   $("#projInput").addEventListener("keydown", e => { if(e.key==="Enter") $("#projAdd").click(); });
 }
