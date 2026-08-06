@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lena 的工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside>
+  <div class="avatar">L</div>
+  <div class="side-title">Lena 的工作台</div>
+  <nav>
+    <a href="#overview" data-page="overview">總覽</a>
+    <a href="#finance"  data-page="finance">財務・存款</a>
+    <a href="#card"     data-page="card">信用卡</a>
+    <a href="#lumi"     data-page="lumi">副業 luminscale</a>
+    <a href="#travel"   data-page="travel">12月旅遊</a>
+    <a href="#body"     data-page="body">運動・體態</a>
+    <a href="#bibo"     data-page="bibo">Bibo寶</a>
+    <a href="#life"     data-page="life">生活記錄</a>
+  </nav>
+  <div class="side-note">資料只儲存在這台裝置的瀏覽器裡，不會上傳。</div>
+</aside>
+
+<main>
+
+  <!-- ==================== 總覽 ==================== -->
+  <section class="page" data-view="overview">
+    <p class="quote" id="quote" contenteditable="true" spellcheck="false" title="點一下即可編輯這句話"></p>
+
+    <div class="greet">
+      <h1 id="greeting">午安，Lena</h1>
+      <div class="date" id="today"></div>
+    </div>
+
+    <div class="grid">
+
+      <section class="card" id="goals">
+        <h2><span class="dot"></span>長期目標</h2>
+        <div class="tags" id="goalList"></div>
+        <div class="add-line">
+          <input type="text" id="goalInput" placeholder="新增一個目標…" aria-label="新增目標">
+          <button id="goalAdd">加入</button>
+        </div>
+      </section>
+
+      <section class="card" id="upcoming-card">
+        <h2><span class="dot"></span>近七日行程</h2>
+        <ul class="plain" id="upcoming"></ul>
+      </section>
+
+      <section class="card" id="todos">
+        <h2><span class="dot"></span>待辦清單</h2>
+        <ul class="plain" id="todoList"></ul>
+        <div class="add-line">
+          <input type="text" id="todoInput" placeholder="要做什麼？" aria-label="新增待辦">
+          <button id="todoAdd">加入</button>
+        </div>
+      </section>
+
+      <section class="card" id="projects">
+        <h2><span class="dot"></span>專案進度</h2>
+        <ul class="plain" id="projList"></ul>
+        <div class="add-line">
+          <input type="text" id="projInput" placeholder="專案名稱…" aria-label="新增專案">
+          <button id="projAdd">加入</button>
+        </div>
+      </section>
+
+      <section class="card" id="finance-card">
+        <h2><span class="dot"></span>理財摘要</h2>
+        <div class="money">
+          <span id="netAsset">NT$ ●●●●●●</span>
+          <button id="eyeBtn" title="顯示／隱藏金額" aria-label="顯示或隱藏金額">👁</button>
+          <button id="editAsset" title="編輯金額" aria-label="編輯金額">✎</button>
+        </div>
+        <div class="add-line" id="assetEditRow" style="display:none">
+          <input type="number" id="assetInput" placeholder="輸入淨資產金額" aria-label="淨資產金額">
+          <button id="assetSave">儲存</button>
+        </div>
+        <p class="finance-note">淨資產・預設隱藏，點眼睛顯示。</p>
+      </section>
+
+      <section class="card" id="quicknote-card">
+        <h2><span class="dot"></span>隨手記</h2>
+        <ul class="plain" id="noteList"></ul>
+        <div class="add-line">
+          <input type="text" id="noteInput" placeholder="靈感、句子、待查的事…" aria-label="新增隨手記">
+          <button id="noteAdd">記下</button>
+        </div>
+      </section>
+
+      <section class="card full" id="calendar">
+        <div class="cal-head">
+          <button id="calPrev" aria-label="上個月">←</button>
+          <b id="calTitle"></b>
+          <button id="calNext" aria-label="下個月">→</button>
+          <span class="spacer"></span>
+          <span style="font-size:12px;color:var(--ink-soft)">點任一天可新增事件</span>
+        </div>
+        <table class="cal" aria-label="月曆">
+          <thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead>
+          <tbody id="calBody"></tbody>
+        </table>
+        <div class="day-editor" id="dayEditor" style="display:none">
+          <h3 id="dayTitle"></h3>
+          <ul class="plain" id="dayEvents"></ul>
+          <div class="add-line">
+            <input type="text" id="evInput" placeholder="事件名稱…" aria-label="新增事件">
+            <button id="evAdd">新增事件</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- ==================== 尚未開始的分頁（骨架） ==================== -->
+
+  <section class="page" data-view="finance">
+    <div class="page-head">
+      <h1>財務・存款</h1>
+      <div class="sub">記帳、儲蓄率、目標基金、淨資產趨勢</div>
+    </div>
+    <div class="stub"><b>P2 開發中</b><br>目前理財摘要在「總覽」頁，這裡之後會長出完整的記帳與基金分流。</div>
+  </section>
+
+  <section class="page" data-view="card">
+    <div class="page-head">
+      <h1>信用卡</h1>
+      <div class="sub">本期已刷 ＋ 本期帳單（都從 Gmail 自動撈，不維護規則）</div>
+    </div>
+    <div class="stub"><b>P2 開發中</b><br>需要先完成 P1 資料層與 Gmail 解析。</div>
+  </section>
+
+  <section class="page" data-view="lumi">
+    <div class="page-head">
+      <h1>副業 luminscale</h1>
+      <div class="sub">內容日曆・貼文成效・KOL・損益</div>
+    </div>
+    <div class="stub"><b>P3 開發中</b><br>依《luminscale 社群執行手冊》：三欄目節奏與 48 小時成效記錄。</div>
+  </section>
+
+  <section class="page" data-view="travel">
+    <div class="page-head">
+      <h1>12月旅遊</h1>
+      <div class="sub">旅遊基金・行程・打包清單・匯率</div>
+    </div>
+    <div class="stub"><b>P3 開發中</b><br>12 月出發，基金回推每月應存金額。</div>
+  </section>
+
+  <section class="page" data-view="body">
+    <div class="page-head">
+      <h1>運動・體態</h1>
+      <div class="sub">打卡連續天數・力量・生理週期・睡眠・飲食</div>
+    </div>
+    <div class="stub"><b>P5 開發中</b><br>記「有沒有動」「有沒有進步」，不盯體重。</div>
+  </section>
+
+  <section class="page" data-view="bibo">
+    <div class="page-head">
+      <h1>Bibo寶</h1>
+      <div class="sub">基本資料・健康管理・獨立帳本</div>
+    </div>
+    <div class="stub"><b>P4 開發中</b><br>從 Notion「Bibo寶」三個資料庫搬進 Sheets，維持獨立帳本。</div>
+  </section>
+
+  <section class="page" data-view="life">
+    <div class="page-head">
+      <h1>生活記錄</h1>
+      <div class="sub">保險檢視・技能學習・重要的人</div>
+    </div>
+    <div class="stub"><b>P5 開發中</b><br>待辦、目標、專案、隨手記目前仍在「總覽」頁。</div>
+  </section>
+
+</main>
+
+<!-- 載入順序：store 要最前面（其他檔案都用到 DB / $ / esc） -->
+<script src="js/store.js"></script>
+<script src="js/router.js"></script>
+<script src="js/greet.js"></script>
+<script src="js/goals.js"></script>
+<script src="js/todos.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/finance.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

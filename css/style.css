@@ -1,0 +1,186 @@
+/* ============================================================
+   Lena 的工作台 — 樣式表
+   說明：這份就是原本寫在 index.html <style> 裡的樣式，原封不動搬出來，
+        方便日後維護。最底下多加了「分頁」相關的幾條規則。
+   ============================================================ */
+:root{
+  --bg:#F7F4EE;
+  --card:#FFFFFF;
+  --ink:#2B2A26;
+  --ink-soft:#6E6A5E;
+  --line:#E8E3D8;
+  --accent:#3E5C50;      /* 墨綠 */
+  --accent-soft:#E4EBE7;
+  --gold:#D9A441;        /* 芥黃，小面積強調 */
+  --danger:#B4543E;
+  --radius:14px;
+  --serif:"Noto Serif TC","Songti TC",PMingLiU,serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.6;
+  display:grid;grid-template-columns:220px 1fr;min-height:100vh;
+}
+
+/* ---------- 側欄 ---------- */
+aside{
+  background:var(--card);border-right:1px solid var(--line);
+  padding:28px 18px;position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;gap:6px;
+}
+.avatar{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:26px;margin-bottom:8px;
+}
+.side-title{font-weight:700;font-size:16px;margin-bottom:14px}
+nav a{
+  display:block;padding:9px 12px;border-radius:9px;
+  color:var(--ink-soft);text-decoration:none;font-size:14px;
+  transition:background .15s,color .15s;cursor:pointer;
+}
+nav a:hover,nav a:focus-visible{background:var(--accent-soft);color:var(--accent)}
+nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.side-note{margin-top:auto;font-size:12px;color:var(--ink-soft);line-height:1.5}
+
+/* ---------- 主區 ---------- */
+main{padding:34px 40px 60px;max-width:1100px;width:100%;margin:0 auto}
+.quote{
+  font-family:var(--serif);font-size:17px;color:var(--danger);
+  text-align:center;margin-bottom:26px;cursor:text;
+  border-bottom:1px dashed transparent;
+}
+.quote:hover{border-bottom-color:var(--line)}
+.greet h1{font-family:var(--serif);font-size:28px;font-weight:700}
+.greet .date{color:var(--ink-soft);font-size:14px;margin-top:2px}
+
+.grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:18px;margin-top:26px;
+}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 22px;
+}
+.card.full{grid-column:1/-1}
+.card h2{
+  font-size:15px;font-weight:700;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+
+/* 通用小元件 */
+ul.plain{list-style:none}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.spacer{flex:1}
+button{
+  font-family:var(--sans);font-size:13px;border:none;cursor:pointer;
+  background:var(--accent-soft);color:var(--accent);
+  border-radius:8px;padding:6px 12px;
+}
+button:hover{background:var(--accent);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.ghost{background:transparent;color:var(--ink-soft);padding:4px 6px}
+button.ghost:hover{color:var(--danger);background:transparent}
+input[type=text],input[type=number],input[type=date]{
+  font-family:var(--sans);font-size:14px;
+  border:1px solid var(--line);border-radius:8px;
+  padding:7px 10px;background:var(--bg);color:var(--ink);flex:1;min-width:0;
+}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.add-line{display:flex;gap:8px;margin-top:12px}
+
+/* 待辦 */
+.todo-done{ text-decoration:line-through;color:var(--ink-soft) }
+.chk{width:18px;height:18px;accent-color:var(--accent);flex:none;cursor:pointer}
+
+/* 目標籤 */
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{
+  background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:5px 14px;font-size:14px;
+  display:flex;align-items:center;gap:6px;
+}
+.tag button{padding:0 2px;background:transparent;color:inherit;font-size:15px;line-height:1}
+.tag button:hover{color:var(--danger);background:transparent}
+
+/* 專案進度 */
+.bar{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:2}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pct{font-variant-numeric:tabular-nums;width:44px;text-align:right;color:var(--ink-soft);font-size:13px}
+input[type=range]{flex:2;accent-color:var(--accent)}
+
+/* 理財 */
+.money{
+  font-family:var(--serif);font-size:30px;letter-spacing:1px;
+  font-variant-numeric:tabular-nums;color:var(--accent);
+  display:flex;align-items:center;gap:12px;
+}
+.money button{font-size:15px;background:transparent;color:var(--ink-soft);padding:4px}
+.money button:hover{color:var(--accent);background:transparent}
+.finance-note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+
+/* 行事曆 */
+.cal-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.cal-head b{font-family:var(--serif);font-size:17px}
+table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:12px;color:var(--ink-soft);font-weight:500;padding-bottom:8px}
+.cal td{
+  border:1px solid var(--line);height:86px;vertical-align:top;
+  padding:5px 6px;font-size:12px;cursor:pointer;transition:background .15s;
+}
+.cal td:hover{background:var(--accent-soft)}
+.cal td.off{background:transparent;border-color:transparent;cursor:default}
+.cal td.today .d{background:var(--accent);color:#fff}
+.cal td.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.cal .d{
+  display:inline-flex;width:22px;height:22px;border-radius:50%;
+  align-items:center;justify-content:center;font-weight:500;margin-bottom:3px;
+}
+.ev{
+  background:#FBF3DE;border-left:3px solid var(--gold);
+  border-radius:4px;padding:1px 5px;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ev-more{color:var(--ink-soft)}
+.day-editor{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.day-editor h3{font-size:14px;margin-bottom:8px}
+
+/* 近期行程 */
+.up-date{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;width:88px;flex:none}
+.empty{color:var(--ink-soft);font-size:13px;padding:6px 0}
+
+/* ---------- 分頁（新增） ----------
+   做法：每個 .page 預設 display:none，只有帶 .on 的那頁顯示。
+        側欄點擊由 js/router.js 用網址 hash（#finance…）控制。 */
+.page{display:none}
+.page.on{display:block}
+nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.page-head{margin-bottom:4px}
+.page-head h1{font-family:var(--serif);font-size:26px;font-weight:700}
+.page-head .sub{color:var(--ink-soft);font-size:14px;margin-top:2px}
+.stub{
+  color:var(--ink-soft);font-size:14px;line-height:1.7;
+  background:var(--card);border:1px dashed var(--line);
+  border-radius:var(--radius);padding:44px 30px;text-align:center;margin-top:26px;
+}
+.stub b{color:var(--ink);font-weight:700}
+
+/* RWD */
+@media (max-width:900px){
+  body{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:16px}
+  .avatar{width:40px;height:40px;font-size:17px;margin:0}
+  .side-title{margin:0}
+  nav{display:flex;flex-wrap:wrap;gap:2px}
+  .side-note{display:none}
+  main{padding:22px 16px 50px}
+  .grid{grid-template-columns:1fr}
+  .cal td{height:64px}
+}

@@ -1,0 +1,36 @@
+# ===== 專案藍圖（含個人規劃，不進公開版控）=====
+# 財務目標、副業策略、體態與生理週期追蹤等個人內容，只留在本機。
+# Claude Code 仍會讀取它，運作不受影響。
+CLAUDE.md
+
+# ===== 個人資料絕不進版控（repo 為公開）=====
+# 之後 P1 接 Apps Script 時，網址與金鑰放這裡，不要寫進程式碼
+config.local.js
+js/config.local.js
+.env
+.env.*
+secrets.json
+*.key
+
+# 匯出的個人資料（發票 CSV、Notion 匯出、Sheets 備份…）
+data/
+export/
+*.csv
+*.xlsx
+
+# ===== 重構前的原始單檔版本 =====
+# index.html 已是它的完整重構版（功能與外觀已驗證一致）。
+# 檔案還留在你電腦上，確認沒問題後可自行刪除。
+index_1.html
+
+# ===== 系統與編輯器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# ===== 相依套件（目前沒用到，先預留）=====
+node_modules/
