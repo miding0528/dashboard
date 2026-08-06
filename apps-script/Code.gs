@@ -22,11 +22,16 @@
  * 【安全提醒】
  * 「任何人可存取」代表**知道網址的人就能讀寫你的資料**，
  * 所以網址本身就是密碼：不要貼到公開的地方（它已被 .gitignore 排除）。
- * 下面的 TOKEN 是第二道防線，請改成你自己的隨機字串。
+ * TOKEN 是第二道防線，執行 setup() 時會自動幫你產生一組隨機字串。
+ *
+ * 注意：TOKEN 存在 Apps Script 的「指令碼屬性」裡，**不寫在程式碼中**，
+ * 所以這份檔案可以安全地放在公開的 GitHub repo。
  */
 
-/** 共享密鑰：請改成你自己的隨機字串，並與前端 config.local.js 保持一致 */
-const TOKEN = 'CHANGE_ME_請改成一段隨機字串';
+/** 讀取密鑰（存放於指令碼屬性，不落在程式碼裡） */
+function getToken_() {
+  return PropertiesService.getScriptProperties().getProperty('TOKEN') || '';
+}
 
 /* ============================================================
    分頁定義
@@ -76,7 +81,27 @@ function setup() {
   const 預設 = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
   if (預設 && ss.getSheets().length > 1) ss.deleteSheet(預設);
 
-  SpreadsheetApp.getUi().alert('建立完成！所有分頁都已就緒，接下來請執行「部署」。');
+  // 產生密鑰（只在第一次執行時產生，之後沿用）
+  const props = PropertiesService.getScriptProperties();
+  let token = props.getProperty('TOKEN');
+  if (!token) {
+    token = Utilities.getUuid().replace(/-/g, '');
+    props.setProperty('TOKEN', token);
+  }
+
+  SpreadsheetApp.getUi().alert(
+    '建立完成！\n\n' +
+    '所有分頁都已就緒。\n\n' +
+    '你的 TOKEN（等一下要填進 config.local.js）：\n\n' +
+    token + '\n\n' +
+    '請先複製起來，接著執行「部署 → 新增部署作業」。'
+  );
+}
+
+/** 忘記 TOKEN 時，執行這個函式就會再顯示一次 */
+function 顯示TOKEN() {
+  const t = getToken_();
+  SpreadsheetApp.getUi().alert(t ? ('你的 TOKEN：\n\n' + t) : '尚未產生，請先執行 setup()');
 }
 
 /* ============================================================
@@ -266,7 +291,8 @@ function json_(obj) {
 function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
-    if (p.token !== TOKEN) return json_({ ok: false, error: 'token 不正確' });
+    const token = getToken_();
+    if (!token || p.token !== token) return json_({ ok: false, error: 'token 不正確' });
     return json_({ ok: true, data: buildDB_() });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -281,7 +307,8 @@ function doGet(e) {
 function doPost(e) {
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (body.token !== TOKEN) return json_({ ok: false, error: 'token 不正確' });
+    const token = getToken_();
+    if (!token || body.token !== token) return json_({ ok: false, error: 'token 不正確' });
 
     // 用鎖避免手機與電腦同時寫入造成互相覆蓋
     const lock = LockService.getScriptLock();
