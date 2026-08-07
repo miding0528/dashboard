@@ -19,7 +19,8 @@ function defaults(){
     projects:[],        // 同上，category 固定為「專案」
     todos:[],           // [{id,text,done}]
     notes:[],           // [{id,text,time}]
-    events:{},          // {"2026-08-09":["深藍","全家福"]}
+    events:{},          // 自建快速事件 {"2026-08-09":["深藍","全家福"]}（存 Sheets）
+    gcal:{},            // Google Calendar 行程（唯讀）{"2026-08-09":[{title,time}]}
     netAsset:null,
     showAsset:false,
     類別選項:["技能樹","職涯","財務","健康","專案","體驗"],

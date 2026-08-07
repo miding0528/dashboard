@@ -148,6 +148,14 @@ table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
   border-radius:4px;padding:1px 5px;margin-top:2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+/* Google Calendar 行程（唯讀）：墨綠邊條區分自建事件 */
+.ev.g{background:var(--accent-soft);border-left-color:var(--accent)}
+.gcal-mark{
+  flex:none;width:16px;height:16px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:10px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;
+}
 .ev-more{color:var(--ink-soft)}
 .day-editor{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .day-editor h3{font-size:14px;margin-bottom:8px}

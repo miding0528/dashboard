@@ -158,6 +158,51 @@ function newId_() {
 }
 
 /* ============================================================
+   Google Calendar（唯讀）
+   讀取範圍：上個月 1 號 ～ 三個月後月底，涵蓋月曆翻頁常用範圍。
+   只讀不寫、不複製進 Sheets——Calendar 本身就是行程的真實來源。
+   ============================================================ */
+function readGcal_() {
+  const out = {};
+  try {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const end   = new Date(now.getFullYear(), now.getMonth() + 4, 0);
+    const tz = Session.getScriptTimeZone();
+
+    CalendarApp.getAllCalendars().forEach(cal => {
+      cal.getEvents(start, end).forEach(ev => {
+        const s = ev.getStartTime();
+        const key = Utilities.formatDate(s, tz, 'yyyy-MM-dd');
+        (out[key] = out[key] || []).push({
+          title: ev.getTitle() || '(無標題)',
+          time: ev.isAllDayEvent() ? '' : Utilities.formatDate(s, tz, 'HH:mm'),
+        });
+      });
+    });
+    // 同一天內依時間排序（整天事件排最前）
+    Object.keys(out).forEach(k => out[k].sort((a, b) => (a.time || '').localeCompare(b.time || '')));
+  } catch (err) {
+    // 尚未授權日曆權限時不要讓整個 API 掛掉，其餘功能照常
+  }
+  return out;
+}
+
+/**
+ * 第一次啟用日曆功能時，在編輯器執行這個函式一次，
+ * 讓 Google 跳出授權視窗（新增日曆讀取權限）。
+ */
+function 測試讀取日曆() {
+  const g = readGcal_();
+  const days = Object.keys(g).length;
+  SpreadsheetApp.getUi().alert(
+    days
+      ? ('讀到 ' + days + ' 天有行程。授權成功！\n記得去「部署 → 管理部署作業」發布新版本。')
+      : '授權成功，但這段期間內沒有讀到任何行程。\n記得去「部署 → 管理部署作業」發布新版本。'
+  );
+}
+
+/* ============================================================
    組裝：Sheets → 前端要的 DB 格式
    前端的資料結構維持原樣，轉換都在這裡做，
    這樣前端幾乎不用改，日後 UI 升級時再調整這裡即可。
@@ -210,6 +255,7 @@ function buildDB_() {
     netAsset:  設定.netAsset === '' || 設定.netAsset === undefined ? null : Number(設定.netAsset),
     showAsset: String(設定.showAsset) === 'true',
     goals, projects, todos, notes, events,
+    gcal: readGcal_(),        // Google Calendar 行程（唯讀）
     類別選項, 優先級選項,
   };
 }
