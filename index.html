@@ -81,8 +81,14 @@
       <section class="card" id="todos">
         <h2><span class="dot"></span>待辦清單</h2>
         <ul class="plain" id="todoList"></ul>
-        <div class="add-line">
+        <div class="add-line wrap">
           <input type="text" id="todoInput" placeholder="要做什麼？" aria-label="新增待辦">
+          <select id="todoPri" aria-label="優先級">
+            <option value="🔥 High (必做)">必做</option>
+            <option value="⚠️ Medium (應做)" selected>應做</option>
+            <option value="☕ Low (想做)">想做</option>
+          </select>
+          <input type="date" id="todoDue" aria-label="截止日" title="截止日（選填）">
           <button id="todoAdd">加入</button>
         </div>
       </section>
@@ -133,7 +139,7 @@
         </table>
         <div class="day-editor" id="dayEditor" style="display:none">
           <h3 id="dayTitle"></h3>
-          <ul class="plain" id="dayEvents"></ul>
+          <div id="dayCard"></div>
           <div class="add-line">
             <input type="text" id="evInput" placeholder="事件名稱…" aria-label="新增事件">
             <button id="evAdd">新增事件</button>

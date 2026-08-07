@@ -1,11 +1,13 @@
 /* ============================================================
-   calendar.js — 月曆 ＋ 近七日行程
+   calendar.js — 月曆 ＋ 日卡片 ＋ 近七日行程
    ------------------------------------------------------------
-   P1 起有兩種事件並存顯示：
-   1. Google Calendar 行程（DB.gcal）——唯讀，後端直接讀，不複製進 Sheets。
-      樣式帶墨綠左邊條，有時間就顯示時間。
-   2. 自建快速事件（DB.events）——點日期新增，存 Sheets，可刪除。
-      樣式維持原本的芥黃左邊條。
+   點任一天會展開「日卡片」，整合當天所有資訊（參考 Google Calendar
+   / Notion Calendar 的 day view）：
+     📅 行程   — Google 日曆（唯讀、帶時間）＋ 自建快速事件（可刪）
+     ☑ 待辦   — 當天到期的待辦，可直接勾選完成
+     🎯 截止   — 當天到期的里程碑與專案
+   月曆格子：事件最多顯示 2 筆；有待辦到期時，日期旁顯示小徽章。
+   近七日行程合併以上全部來源。
    ============================================================ */
 
 let calY, calM, selKey = null;
@@ -16,7 +18,7 @@ function initCal(){
   calM = n.getMonth();
 }
 
-/** 取某天要顯示的全部事件（Google 在前、自建在後） */
+/** 某天的行程（Google 在前、自建在後） */
 function dayEvents_(key){
   const g = (DB.gcal?.[key] || []).map(ev => ({
     label: ev.time ? `${ev.time} ${ev.title}` : ev.title,
@@ -24,6 +26,11 @@ function dayEvents_(key){
   }));
   const own = (DB.events[key] || []).map((e,i) => ({ label: e, gcal: false, idx: i }));
   return g.concat(own);
+}
+
+/** 某天到期的里程碑＋專案（未完成優先） */
+function dayMilestones_(key){
+  return DB.goals.concat(DB.projects).filter(x => x.date === key);
 }
 
 function renderCal(){
@@ -39,11 +46,14 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const key   = fmtKey(calY,calM,d);
     const evs   = dayEvents_(key);
+    const nDue  = DB.todos.filter(t => !t.done && t.due === key).length;
+    const nMile = dayMilestones_(key).filter(x => !x.done).length;
     const shown = evs.slice(0,2).map(ev =>
       `<div class="ev${ev.gcal?' g':''}">${esc(ev.label)}</div>`).join("");
     const more  = evs.length>2 ? `<div class="ev-more">+${evs.length-2} 更多</div>` : "";
+    const badge = (nDue+nMile) ? `<span class="cell-cnt" title="待辦/截止">${nDue+nMile}</span>` : "";
     const cls   = [key===tKey?"today":"", key===selKey?"sel":""].join(" ");
-    html += `<td class="${cls}" data-key="${key}" data-d="${d}"><span class="d">${d}</span>${shown}${more}</td>`;
+    html += `<td class="${cls}" data-key="${key}"><span class="d">${d}</span>${badge}${shown}${more}</td>`;
     cell++;
     if(cell%7===0 && d<days) html += "</tr><tr>";
   }
@@ -56,32 +66,75 @@ function renderCal(){
   });
 }
 
+/* ---------- 日卡片 ---------- */
 function renderDayEditor(){
   const box = $("#dayEditor");
   if(!selKey){ box.style.display = "none"; return; }
   box.style.display = "block";
 
   const [y,m,d] = selKey.split("-");
-  $("#dayTitle").textContent = `${+m} 月 ${+d} 日的事件`;
+  $("#dayTitle").textContent = `${+m} 月 ${+d} 日`;
 
-  const evs = dayEvents_(selKey);
-  $("#dayEvents").innerHTML = evs.map(ev => ev.gcal
-    ? `<li class="row"><span class="gcal-mark" title="來自 Google 日曆">G</span>
-       <span>${esc(ev.label)}</span><span class="spacer"></span></li>`
-    : `<li class="row"><span>${esc(ev.label)}</span><span class="spacer"></span>
-       <button class="ghost" data-i="${ev.idx}" aria-label="刪除事件">×</button></li>`
-  ).join("") || '<li class="empty">這天還沒有事件。</li>';
+  const evs   = dayEvents_(selKey);
+  const todos = DB.todos.filter(t => t.due === selKey);
+  const miles = dayMilestones_(selKey);
 
-  $("#dayEvents").querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
-    DB.events[selKey].splice(+b.dataset.i,1);
+  let html = '';
+
+  /* 行程 */
+  html += `<div class="day-sec"><h4>📅 行程</h4>`;
+  html += evs.map(ev => ev.gcal
+    ? `<div class="row"><span class="gcal-mark" title="來自 Google 日曆">G</span><span>${esc(ev.label)}</span></div>`
+    : `<div class="row"><span>${esc(ev.label)}</span><span class="spacer"></span>
+       <button class="ghost" data-ev-del="${ev.idx}" aria-label="刪除事件">×</button></div>`
+  ).join("") || '<div class="empty">沒有行程。</div>';
+  html += `</div>`;
+
+  /* 到期待辦 */
+  if(todos.length){
+    html += `<div class="day-sec"><h4>☑ 到期待辦</h4>`;
+    html += todos.map(t => {
+      const p = PRI[t.priority] || PRI[PRI_DEFAULT];
+      return `<div class="row">
+        <input type="checkbox" class="chk" data-td="${t.id}" ${t.done?'checked':''} aria-label="完成待辦">
+        <span class="pchip ${p.cls}">${p.short}</span>
+        <span class="${t.done?'todo-done':''}">${esc(t.text)}</span>
+      </div>`;
+    }).join("");
+    html += `</div>`;
+  }
+
+  /* 截止的里程碑／專案 */
+  if(miles.length){
+    html += `<div class="day-sec"><h4>🎯 截止</h4>`;
+    html += miles.map(x => `<div class="row">
+      <span class="pchip p-mid">${esc(x.category || '目標')}</span>
+      <span class="${x.done?'todo-done':''}">${esc(x.name)}</span>
+      ${x.category==='專案' ? `<span class="task-count">${x.pct}%</span>` : ''}
+    </div>`).join("");
+    html += `</div>`;
+  }
+
+  $("#dayCard").innerHTML = html;
+
+  /* 綁事件 */
+  $("#dayCard").querySelectorAll("[data-ev-del]").forEach(b => b.onclick = () => {
+    DB.events[selKey].splice(+b.dataset.evDel, 1);
     if(!DB.events[selKey].length) delete DB.events[selKey];
     save(); renderCal(); renderDayEditor(); renderUpcoming();
+  });
+  $("#dayCard").querySelectorAll(".chk[data-td]").forEach(c => c.onchange = () => {
+    const t = DB.todos.find(x => x.id === c.dataset.td);
+    if(!t) return;
+    t.done = c.checked;
+    recalcProjects(); save();
+    renderTodos(); renderProjects(); renderCal(); renderDayEditor(); renderUpcoming();
   });
 
   $("#evInput").focus();
 }
 
-/* 近七日行程：Google 行程＋自建事件合併 */
+/* ---------- 近七日行程（四種來源合併） ---------- */
 function renderUpcoming(){
   const now = new Date(); now.setHours(0,0,0,0);
   const items = [];
@@ -89,12 +142,22 @@ function renderUpcoming(){
     const d = new Date(now); d.setDate(now.getDate()+i);
     const key = fmtKey(d.getFullYear(), d.getMonth(), d.getDate());
     const label = d.toLocaleDateString("zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
-    dayEvents_(key).forEach(ev => items.push({ label, ev }));
+
+    dayEvents_(key).forEach(ev => items.push({ label, html:
+      `${ev.gcal ? '<span class="gcal-mark" title="Google 日曆">G</span>' : ''}<span>${esc(ev.label)}</span>` }));
+
+    DB.todos.filter(t => !t.done && t.due === key).forEach(t => {
+      const p = PRI[t.priority] || PRI[PRI_DEFAULT];
+      items.push({ label, html:
+        `<span class="pchip ${p.cls}">${p.short}</span><span>${esc(t.text)}</span>` });
+    });
+
+    dayMilestones_(key).filter(x => !x.done).forEach(x => items.push({ label, html:
+      `<span>🎯 ${esc(x.name)}</span>` }));
   }
+
   $("#upcoming").innerHTML = items.map(it => `
-    <li class="row"><span class="up-date">${it.label}</span>
-    ${it.ev.gcal ? '<span class="gcal-mark" title="來自 Google 日曆">G</span>' : ''}
-    <span>${esc(it.ev.label)}</span></li>`
+    <li class="row"><span class="up-date">${it.label}</span>${it.html}</li>`
   ).join("") || '<li class="empty">接下來七天沒有行程——或者，還沒寫進來。</li>';
 }
 

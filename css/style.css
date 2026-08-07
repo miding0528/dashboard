@@ -100,6 +100,58 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
 .todo-done{ text-decoration:line-through;color:var(--ink-soft) }
 .chk{width:18px;height:18px;accent-color:var(--accent);flex:none;cursor:pointer}
 
+/* ---------- 待辦／專案的列與細節卡 ---------- */
+.trow{border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:none}
+.trow .row{border-bottom:none}
+
+/* 優先級小籤 */
+.pchip{
+  flex:none;font-size:11px;font-weight:500;border-radius:6px;padding:1px 7px;
+}
+.pchip.p-high{background:#F5E4DE;color:var(--danger)}
+.pchip.p-mid {background:#FBF3DE;color:#9A6B14}
+.pchip.p-low {background:var(--bg);color:var(--ink-soft);border:1px solid var(--line)}
+
+/* 截止日徽章 */
+.due-badge{
+  flex:none;font-size:11px;border-radius:6px;padding:1px 7px;
+  background:var(--bg);color:var(--ink-soft);border:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+}
+.due-badge.overdue{background:#F5E4DE;color:var(--danger);border-color:#EBD3CC;font-weight:700}
+.due-badge.today{background:#FBF3DE;color:#9A6B14;border-color:#EBD9AE;font-weight:700}
+
+.has-note{flex:none;font-size:12px;color:var(--ink-soft)}
+.proj-link{
+  flex:none;font-size:11px;color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:1px 7px;max-width:90px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.task-count{flex:none;font-size:11.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+/* 細節卡（點「⋯」展開） */
+.detail{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:10px;padding:2px 0 12px 28px;
+}
+.detail[hidden]{display:none}
+.detail label{font-size:12px;color:var(--ink-soft);display:flex;flex-direction:column;gap:4px}
+.detail .full{grid-column:1/-1}
+.detail input,.detail select,.detail textarea{
+  font-family:var(--sans);font-size:13px;
+  border:1px solid var(--line);border-radius:8px;
+  padding:6px 9px;background:var(--bg);color:var(--ink);width:100%;
+}
+.detail textarea{resize:vertical;line-height:1.5}
+.detail-hint{font-size:12px;color:var(--ink-soft)}
+.linked-tasks .row{padding:5px 0;border-bottom:none;font-size:13px}
+
+/* 快速新增列可換行（手機） */
+.add-line.wrap{flex-wrap:wrap}
+.add-line.wrap input[type=text]{flex:1 1 100%;min-width:0}
+.add-line select,.add-line input[type=date]{flex:none}
+
 /* 目標籤 */
 .tags{display:flex;flex-wrap:wrap;gap:8px}
 .tag{
@@ -158,7 +210,25 @@ table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
 }
 .ev-more{color:var(--ink-soft)}
 .day-editor{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
-.day-editor h3{font-size:14px;margin-bottom:8px}
+.day-editor h3{font-size:15px;font-family:var(--serif);margin-bottom:8px}
+
+/* 日卡片：行程／到期待辦／截止 三個區塊 */
+.day-sec{margin-bottom:12px}
+.day-sec h4{
+  font-size:12px;font-weight:700;color:var(--ink-soft);
+  letter-spacing:.5px;margin-bottom:4px;
+}
+.day-sec .row{padding:5px 0;border-bottom:1px solid var(--line-soft, #F0ECE2);font-size:13.5px}
+.day-sec .row:last-child{border-bottom:none}
+.day-sec .empty{padding:2px 0}
+
+/* 月曆格子：待辦/截止數量小徽章 */
+.cell-cnt{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:16px;height:16px;border-radius:8px;padding:0 4px;
+  background:var(--accent);color:#fff;font-size:10px;font-weight:700;
+  margin-left:3px;vertical-align:top;
+}
 
 /* 近期行程 */
 .up-date{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;width:88px;flex:none}

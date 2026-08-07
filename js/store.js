@@ -53,8 +53,10 @@ function migrate_(db){
 
   db.todos = (db.todos || []).map(t =>
     typeof t === 'string'
-      ? { id: uid(), text: t, done: false }
-      : { id: t.id || uid(), text: t.text, done: !!t.done }
+      ? { id: uid(), text: t, done: false, priority: '⚠️ Medium (應做)', due: '', project: '', note: '', created: '' }
+      : { id: t.id || uid(), text: t.text, done: !!t.done,
+          priority: t.priority || '⚠️ Medium (應做)', due: t.due || '',
+          project: t.project || '', note: t.note || '', created: t.created || '' }
   );
 
   db.notes = (db.notes || []).map(n =>
