@@ -172,6 +172,19 @@ table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
 #syncStatus.error{color:var(--danger);border-color:#EBD3CC;background:#F8ECE8}
 #syncStatus.local{color:var(--ink-soft)}
 
+/* ---------- 雲端連線設定對話框（P1 新增） ---------- */
+dialog#cloudDlg{
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px 26px;max-width:440px;width:calc(100vw - 40px);
+  background:var(--card);color:var(--ink);font-family:var(--sans);
+}
+dialog#cloudDlg::backdrop{background:rgba(43,42,38,.35)}
+#cloudDlg h3{font-size:16px;margin-bottom:8px}
+#cloudDlg .dlg-note{font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:14px}
+#cloudDlg label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+#cloudDlg label input{width:100%;margin-top:4px;display:block}
+#cloudDlg .dlg-actions{display:flex;align-items:center;gap:8px;margin-top:16px}
+
 /* ---------- 類別標籤（P1 新增，沿用 Notion 六大分類） ---------- */
 .add-line select{
   font-family:var(--sans);font-size:13px;flex:none;

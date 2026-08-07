@@ -20,6 +20,7 @@ function renderAll(){
 
 async function boot(){
   Status.init();
+  initCloudConfig();
 
   // 綁事件（只需一次，與資料無關，可先做）
   initGreet();

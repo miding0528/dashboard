@@ -23,8 +23,32 @@
     <a href="#bibo"     data-page="bibo">Bibo寶</a>
     <a href="#life"     data-page="life">生活記錄</a>
   </nav>
-  <div class="side-note">資料只儲存在這台裝置的瀏覽器裡，不會上傳。</div>
+  <div class="side-note">
+    未連線時，資料只存在這台裝置。<br>
+    <button id="cloudBtn" class="ghost" style="margin-top:6px;padding:4px 0">☁️ 雲端連線設定</button>
+  </div>
 </aside>
+
+<!-- 雲端連線設定：手機等其他裝置第一次使用時，在這裡貼上網址與 TOKEN -->
+<dialog id="cloudDlg">
+  <h3>☁️ 雲端連線設定</h3>
+  <p class="dlg-note">
+    填入 Apps Script 的網址與 TOKEN，這台裝置就會與 Google Sheets 同步。<br>
+    設定只儲存在本裝置的瀏覽器裡，不會外流。
+  </p>
+  <label>API 網址
+    <input type="text" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+  </label>
+  <label>TOKEN
+    <input type="text" id="cfgToken" placeholder="setup() 顯示的那串英數字" autocomplete="off" spellcheck="false">
+  </label>
+  <div class="dlg-actions">
+    <button id="cfgClear" class="ghost">清除設定</button>
+    <span class="spacer"></span>
+    <button id="cfgCancel" class="ghost">取消</button>
+    <button id="cfgSave">儲存並重新載入</button>
+  </div>
+</dialog>
 
 <main>
 

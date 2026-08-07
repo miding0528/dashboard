@@ -13,6 +13,47 @@
       至少還能單機使用，不會整個壞掉。
    ============================================================ */
 
+/* ---------- 設定來源 ----------
+   1. config.local.js（本機開發用，檔案不進版控）
+   2. 瀏覽器 localStorage（手機或其他裝置：在「雲端連線設定」貼一次即可）
+   兩者都沒有 → 單機模式。 */
+const CFG_KEY = 'lena-dashboard-config';
+(function resolveConfig(){
+  if(window.CONFIG && CONFIG.API_URL && CONFIG.TOKEN) return;   // 檔案優先
+  try{
+    const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    if(saved && saved.API_URL && saved.TOKEN) window.CONFIG = saved;
+  }catch(e){}
+})();
+
+/** 「雲端連線設定」對話框（側欄按鈕開啟） */
+function initCloudConfig(){
+  const dlg = $('#cloudDlg'), btn = $('#cloudBtn');
+  if(!dlg || !btn) return;
+
+  btn.onclick = () => {
+    $('#cfgUrl').value   = (window.CONFIG && CONFIG.API_URL) || '';
+    $('#cfgToken').value = (window.CONFIG && CONFIG.TOKEN)   || '';
+    dlg.showModal();
+  };
+  $('#cfgCancel').onclick = () => dlg.close();
+
+  $('#cfgSave').onclick = () => {
+    const url = $('#cfgUrl').value.trim(), token = $('#cfgToken').value.trim();
+    if(!url || !token){ alert('兩個欄位都要填。'); return; }
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){
+      alert('網址格式看起來不對：應以 https://script.google.com/ 開頭、/exec 結尾。'); return;
+    }
+    localStorage.setItem(CFG_KEY, JSON.stringify({ API_URL: url, TOKEN: token }));
+    location.reload();          // 重新載入，用新設定連線
+  };
+
+  $('#cfgClear').onclick = () => {
+    localStorage.removeItem(CFG_KEY);
+    location.reload();
+  };
+}
+
 const API = {
   /** 是否已設定好後端 */
   ready(){
